@@ -266,7 +266,7 @@
         const API_URL = "https://script.google.com/macros/s/AKfycbyTO-v5ecLJH45GmVBdE95ekNZW0fK9GXJHsI3QG7Rvju1VUNuW_MDitfUgsz01GWM0/exec";
 
         let globalActividades = [];
-        let mesActual = 0; 
+        let mesActual = 0; // Inicia estrictamente en Enero (0)
         const nombresMeses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
         const festivos2027 = {
@@ -306,6 +306,9 @@
                 secAct.classList.add('hidden');
                 btnCal.className = "bg-emerald-950 text-white px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 shadow cursor-pointer border border-emerald-800";
                 btnAct.className = "bg-emerald-700 hover:bg-emerald-600 text-white px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 shadow cursor-pointer border border-emerald-600";
+                
+                // Al volver al calendario, se asegura de renderizar exactamente el mes actual seleccionado sin perderlo
+                renderizarCalendarioMes();
             } else {
                 secCal.classList.add('hidden');
                 secAct.classList.remove('hidden');
@@ -344,7 +347,7 @@
                 if (res.status === "success") {
                     globalActividades = res.data;
                     renderizarLista(globalActividades);
-                    renderizarCalendarioMes();
+                    renderizarCalendarioMes(); // Renderiza Enero por defecto al cargar la página
                 } else {
                     mostrarToast("Error: " + res.message);
                 }
@@ -432,7 +435,12 @@
                 }
                 contenidoHtml += `</div><div class="space-y-1.5 pb-2">`;
 
-                const actsDia = globalActividades.filter(a => fechaYMD >= a.fechaInicio && fechaYMD <= a.fechaFin);
+                const actsDia = globalActividades.filter(a => {
+                    const fInicio = String(a.fechaInicio).trim();
+                    const fFin = String(a.fechaFin).trim();
+                    return fechaYMD >= fInicio && fechaYMD <= fFin;
+                });
+
                 actsDia.forEach(act => {
                     const badgeClass = obtenerClaseBadge(act.direccion);
                     contenidoHtml += `<div class="p-1.5 rounded text-[10px] leading-tight ${badgeClass} font-medium whitespace-normal break-words shadow-2xs">
@@ -603,4 +611,4 @@
         }
     </script>
 </body>
-</html>
+</html
